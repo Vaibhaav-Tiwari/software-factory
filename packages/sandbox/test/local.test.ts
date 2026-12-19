@@ -56,7 +56,9 @@ await createLocalProvider().create({ ttlMs: 30_000 }).then(
       encoding: "utf8",
       env: { ...process.env, PATH: `${bin}:${process.env.PATH}` },
     });
-    expect(out).toContain("AssertionError: Python 3.12+ required, found 3.9.6");
+    expect(out.trim()).toBe(
+      "Sandbox transport operation failed: Python 3.12+ required, found 3.9.6",
+    );
   } finally {
     rmSync(bin, { recursive: true });
   }
