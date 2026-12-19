@@ -31,6 +31,13 @@ export type Transport = (argv: readonly string[], options?: TransportOptions) =>
 
 export const TRANSPORT_TIMEOUT_MS = 90_000;
 
+/** Fails when python3 is older than 3.12, and names the version it found. */
+export const PYTHON_VERSION_CHECK = [
+  "python3",
+  "-c",
+  'import sys; assert sys.version_info >= (3, 12), "Python 3.12+ required, found " + sys.version.split()[0]',
+] as const;
+
 const hostEnv = { PATH: process.env.PATH, HOME: process.env.HOME };
 
 type ExchangeProcess = Omit<TransportProcess, "stdin"> & { stdin: Writable | null };
