@@ -6,7 +6,7 @@ import { readFileSync } from "node:fs";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { compareCells, DataTable } from "../src/components/ui/data-table.tsx";
+import { compareCells, DataTable, shownRows } from "../src/components/ui/data-table.tsx";
 import { holdStillWhileHidden, REDUCED_MOTION } from "../src/lib/still.ts";
 import { BOARD_COLUMNS } from "../src/model/states.ts";
 import { runsColumns } from "../src/screens/runs-columns.ts";
@@ -120,6 +120,13 @@ describe("the Runs table", () => {
       "2h ago",
       "5m ago",
     ]);
+  });
+
+  it("shows a read-only table's latest rows, so a cost update reaches Agent and Updated", () => {
+    const mounted = [{ id: "r1", agent: 212, updated: now - 60_000 }];
+    const latest = [{ id: "r1", agent: 215, updated: now }];
+    expect(shownRows(false, mounted, latest)).toBe(latest);
+    expect(shownRows(true, mounted, latest)).toBe(mounted);
   });
 });
 

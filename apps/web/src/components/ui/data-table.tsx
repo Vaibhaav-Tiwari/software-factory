@@ -10,9 +10,9 @@
  * from the active cell down and right, ⌘/Ctrl+Z and ⇧⌘/Ctrl+Shift+Z undo and redo, and tag cells
  * open a picker. ⌘/Ctrl+C copies the checked rows, or the active cell, as tab-separated text.
  *
- * The table keeps its own copy of `rows` from the first render; remount it (a new `key`) to load
- * different rows. Only text and numbers can be edited; cells holding other React content stay
- * read-only.
+ * An editable table keeps its own copy of `rows` from the first render; remount it (a new `key`)
+ * to load different rows. A read-only table shows the `rows` of each render. Only text and numbers
+ * can be edited; cells holding other React content stay read-only.
  */
 
 import { useEffect, useId, useMemo, useRef, useState, type ClipboardEvent, type KeyboardEvent, type ReactNode } from "react";
@@ -82,6 +82,11 @@ const primitive = (v: ReactNode): v is string | number => typeof v === "string" 
 const asText = (v: ReactNode): string => (primitive(v) ? String(v) : "");
 const grouped = (n: number) => n.toLocaleString("en-US", { maximumFractionDigits: 2 });
 
+/** The rows a table shows: its own copy when editable, else the rows of this render */
+export function shownRows(editable: boolean, own: DataRow[], given: DataRow[]): DataRow[] {
+  return editable ? own : given;
+}
+
 export function compareCells(a: ReactNode, b: ReactNode): number {
   const empty = (v: ReactNode) => v === null || v === undefined || v === "";
   if (empty(a) && empty(b)) return 0;
@@ -110,7 +115,8 @@ function tsv(text: string): string[][] {
 export function DataTable({ title, icon, columns, rows: initialRows, tagTones = {}, editable = true, onRowsChange, onSelectionChange, className }: DataTableProps) {
   const uid = useId();
   const gridRef = useRef<HTMLTableElement>(null);
-  const [rows, setRows] = useState<DataRow[]>(initialRows);
+  const [own, setRows] = useState<DataRow[]>(initialRows);
+  const rows = shownRows(editable, own, initialRows);
   const [past, setPast] = useState<DataRow[][]>([]);
   const [future, setFuture] = useState<DataRow[][]>([]);
   const [selected, setSelected] = useState<string[]>([]);

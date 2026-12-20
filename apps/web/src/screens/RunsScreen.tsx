@@ -268,7 +268,7 @@ function Table({ runs, now }: { runs: RunSummary[]; now: number }) {
   for (const r of runs)
     tagTones[runStateLabel(r)] = STATE_TAG[phaseOf(r)?.s ?? semanticOfRun(r.state)];
 
-  // DataTable keeps its own copy of the rows: remount it when what a row says changes
+  // Remount the table, which clears its sort and checks, when a run's state or gates change
   const version = runs
     .map((r) => `${r.id}:${r.state}:${r.gates.passed}/${r.gates.total}`)
     .join("|");
