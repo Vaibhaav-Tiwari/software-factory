@@ -80,11 +80,19 @@ export function gitProbeEnv(env: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
   return out;
 }
 
+/**
+ * The environment for the python3 probe: only PATH and HOME, as the sandbox's own python3 check
+ * gets, so the interpreter PATH selects never sees the caller's tokens.
+ */
+export function pythonProbeEnv(env: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
+  return { PATH: env.PATH, HOME: env.HOME };
+}
+
 export function defaultDoctorProbes(): DoctorProbes {
   return {
     git: (args, cwd) => spawnProbe("git", args, cwd, gitProbeEnv(process.env)),
     docker: (args) => spawnProbe("docker", args),
-    python: () => spawnProbe("python3", ["--version"]),
+    python: () => spawnProbe("python3", ["--version"], undefined, pythonProbeEnv(process.env)),
     env: process.env,
   };
 }

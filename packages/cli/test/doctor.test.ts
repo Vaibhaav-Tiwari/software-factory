@@ -3,7 +3,12 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { USAGE } from "../src/args.ts";
-import { type DoctorProbes, type DoctorReport, gitProbeEnv } from "../src/doctor.ts";
+import {
+  type DoctorProbes,
+  type DoctorReport,
+  gitProbeEnv,
+  pythonProbeEnv,
+} from "../src/doctor.ts";
 import { runAsync } from "../src/main.ts";
 import { BUN_REPO, type TempRepo, tempRepo } from "./repos.ts";
 
@@ -177,5 +182,10 @@ describe("factory doctor", () => {
       GIT_INDEX_FILE: "/elsewhere/index",
     });
     expect(env).toEqual({ PATH: "/usr/bin", GIT_OPTIONAL_LOCKS: "0", GIT_TERMINAL_PROMPT: "0" });
+  });
+
+  it("gives the python3 probe only PATH and HOME, not the caller's credentials", () => {
+    const env = pythonProbeEnv({ PATH: "/usr/bin", HOME: "/home/a", GITHUB_TOKEN: TOKEN });
+    expect(env).toEqual({ PATH: "/usr/bin", HOME: "/home/a" });
   });
 });
