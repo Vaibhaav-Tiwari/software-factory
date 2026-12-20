@@ -6,10 +6,10 @@ import { readFileSync } from "node:fs";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { DataTable } from "../src/components/ui/data-table.tsx";
+import { compareCells, DataTable } from "../src/components/ui/data-table.tsx";
 import { holdStillWhileHidden, REDUCED_MOTION } from "../src/lib/still.ts";
 import { BOARD_COLUMNS } from "../src/model/states.ts";
-import { RUNS_COLUMNS } from "../src/screens/runs-columns.ts";
+import { runsColumns } from "../src/screens/runs-columns.ts";
 
 const css = readFileSync(new URL("../src/styles/app.css", import.meta.url), "utf8");
 
@@ -68,6 +68,8 @@ describe("a page rendered while hidden", () => {
 });
 
 describe("the Runs table", () => {
+  const now = Date.UTC(2026, 11, 20);
+  const RUNS_COLUMNS = runsColumns(now);
   const markup = renderToStaticMarkup(
     createElement(DataTable, {
       title: "Runs",
@@ -81,8 +83,8 @@ describe("the Runs table", () => {
           risk: "low",
           gates: "1/7",
           cost: 0,
-          agent: "0m",
-          updated: "2h ago",
+          agent: 0,
+          updated: now - 7_200_000,
         },
       ],
       editable: false,
@@ -104,6 +106,20 @@ describe("the Runs table", () => {
     expect(tooNarrow).toEqual([]);
     // Run has no width: it takes what is left, and grows with the window
     expect(RUNS_COLUMNS.find((c) => c.key === "title")?.width).toBeUndefined();
+  });
+
+  it("sorts Agent and Updated by time, not by their text", () => {
+    expect(markup).toContain(">2h ago<");
+    const sorted = (key: string, values: number[]) => {
+      const column = RUNS_COLUMNS.find((c) => c.key === key);
+      return values.sort(compareCells).map((v) => column?.format?.(v));
+    };
+    expect(sorted("agent", [5, 214, 45])).toEqual(["5m", "45m", "3h 34m"]);
+    expect(sorted("updated", [now - 300_000, now - 7_200_000, now - 259_200_000])).toEqual([
+      "3d 0h ago",
+      "2h ago",
+      "5m ago",
+    ]);
   });
 });
 

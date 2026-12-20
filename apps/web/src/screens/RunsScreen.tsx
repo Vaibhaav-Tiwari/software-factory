@@ -16,14 +16,14 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "@/components/ui/toaster";
 import { NOT_AVAILABLE } from "@/data/client";
 import { useCaps, useFactory, useMe, useNow, useRuns } from "@/data/react";
-import { minutes, money, plural, relative } from "@/lib/format";
+import { money, plural, relative } from "@/lib/format";
 import { checkBulkApprove } from "@/model/bulk";
 import { isAttentionRun } from "@/model/failure";
 import { phaseOf, retryable, runStateLabel } from "@/model/phase";
 import { BOARD_COLUMNS, boardColumnOf, isFinal, semanticOfRun } from "@/model/states";
 import type { RunSummary, SemanticState } from "@/model/types";
 import { usePrefs } from "@/theme/prefs";
-import { RUNS_COLUMNS } from "./runs-columns.ts";
+import { runsColumns } from "./runs-columns.ts";
 
 type RunFilter = "all" | "attention" | "active" | "finished";
 
@@ -256,8 +256,8 @@ function Table({ runs, now }: { runs: RunSummary[]; now: number }) {
       ? `${r.gates.passed}/${r.gates.total}${r.gates.advisoryFindings ? " !" : ""}`
       : "—",
     cost: r.costUsd,
-    agent: minutes(r.agentMinutes),
-    updated: relative(r.updatedAt, now),
+    agent: r.agentMinutes,
+    updated: r.updatedAt,
   }));
   const tagTones: Record<string, TagTone> = {
     low: "gray",
@@ -364,7 +364,7 @@ function Table({ runs, now }: { runs: RunSummary[]; now: number }) {
       <DataTable
         key={version}
         title="Runs"
-        columns={RUNS_COLUMNS}
+        columns={runsColumns(now)}
         rows={rows}
         tagTones={tagTones}
         editable={false}

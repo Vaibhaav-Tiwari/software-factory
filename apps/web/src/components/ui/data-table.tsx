@@ -82,7 +82,7 @@ const primitive = (v: ReactNode): v is string | number => typeof v === "string" 
 const asText = (v: ReactNode): string => (primitive(v) ? String(v) : "");
 const grouped = (n: number) => n.toLocaleString("en-US", { maximumFractionDigits: 2 });
 
-function compare(a: ReactNode, b: ReactNode): number {
+export function compareCells(a: ReactNode, b: ReactNode): number {
   const empty = (v: ReactNode) => v === null || v === undefined || v === "";
   if (empty(a) && empty(b)) return 0;
   if (empty(a)) return 1;
@@ -122,7 +122,7 @@ export function DataTable({ title, icon, columns, rows: initialRows, tagTones = 
 
   const view = useMemo(() => {
     if (!sort) return rows;
-    const sorted = [...rows].sort((a, b) => compare(a[sort.key], b[sort.key]));
+    const sorted = [...rows].sort((a, b) => compareCells(a[sort.key], b[sort.key]));
     return sort.dir === "desc" ? sorted.reverse() : sorted;
   }, [rows, sort]);
 
