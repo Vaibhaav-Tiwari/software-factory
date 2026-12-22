@@ -82,6 +82,11 @@ const primitive = (v: ReactNode): v is string | number => typeof v === "string" 
 const asText = (v: ReactNode): string => (primitive(v) ? String(v) : "");
 const grouped = (n: number) => n.toLocaleString("en-US", { maximumFractionDigits: 2 });
 
+/** A cell as the table shows it: a number through its column's format, else its text */
+export function cellText(col: DataColumn, value: ReactNode): string {
+  return col.type === "number" && typeof value === "number" ? (col.format ?? grouped)(value) : asText(value);
+}
+
 /** The rows a table shows: its own copy when editable, else the rows of this render */
 export function shownRows(editable: boolean, own: DataRow[], given: DataRow[]): DataRow[] {
   return editable ? own : given;
@@ -234,10 +239,10 @@ export function DataTable({ title, icon, columns, rows: initialRows, tagTones = 
 
   const copyText = () => {
     const rowsToCopy = selected.length ? view.filter((r) => selected.includes(r.id)) : [];
-    if (rowsToCopy.length) return rowsToCopy.map((r) => columns.map((c) => asText(r[c.key])).join("\t")).join("\n");
+    if (rowsToCopy.length) return rowsToCopy.map((r) => columns.map((c) => cellText(c, r[c.key])).join("\t")).join("\n");
     const row = view[active.r];
     const col = columns[active.c];
-    return row && col ? asText(row[col.key]) : "";
+    return row && col ? cellText(col, row[col.key]) : "";
   };
 
   const onCopy = (e: ClipboardEvent<HTMLTableElement>) => {
@@ -342,7 +347,7 @@ export function DataTable({ title, icon, columns, rows: initialRows, tagTones = 
     if (value === undefined || value === null || value === "") return null;
     switch (col.type) {
       case "number":
-        return typeof value === "number" ? (col.format ?? grouped)(value) : value;
+        return typeof value === "number" ? cellText(col, value) : value;
       case "tag":
         return (
           <span className="ar-dtbl__tag" data-tone={(primitive(value) && tagTones[String(value)]) || "blue"}>

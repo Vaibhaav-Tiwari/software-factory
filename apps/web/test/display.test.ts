@@ -6,7 +6,7 @@ import { readFileSync } from "node:fs";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { compareCells, DataTable, shownRows } from "../src/components/ui/data-table.tsx";
+import { cellText, compareCells, DataTable, shownRows } from "../src/components/ui/data-table.tsx";
 import { holdStillWhileHidden, REDUCED_MOTION } from "../src/lib/still.ts";
 import { BOARD_COLUMNS } from "../src/model/states.ts";
 import { runsColumns } from "../src/screens/runs-columns.ts";
@@ -120,6 +120,15 @@ describe("the Runs table", () => {
       "2h ago",
       "5m ago",
     ]);
+  });
+
+  it("copies Agent and Updated as the text they show", () => {
+    const copied = (key: string, value: number) => {
+      const column = RUNS_COLUMNS.find((c) => c.key === key);
+      return column && cellText(column, value);
+    };
+    expect(copied("agent", 214)).toBe("3h 34m");
+    expect(copied("updated", now - 7_200_000)).toBe("2h ago");
   });
 
   it("shows a read-only table's latest rows, so a cost update reaches Agent and Updated", () => {
