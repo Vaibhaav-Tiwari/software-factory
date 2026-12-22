@@ -114,7 +114,7 @@ describe("the Runs table", () => {
       const column = RUNS_COLUMNS.find((c) => c.key === key);
       return values.sort(compareCells).map((v) => column?.format?.(v));
     };
-    expect(sorted("agent", [5, 214, 45])).toEqual(["5m", "45m", "3h 34m"]);
+    expect(sorted("agent", [5, 214, 120, 45])).toEqual(["5m", "45m", "2h", "3h 34m"]);
     expect(sorted("updated", [now - 300_000, now - 7_200_000, now - 259_200_000])).toEqual([
       "3d 0h ago",
       "2h ago",
