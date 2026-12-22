@@ -1,7 +1,7 @@
 import { mkdtemp, realpath, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { noCapabilities, type SandboxProvider } from "./index.ts";
+import { noCapabilities, SandboxError, type SandboxProvider } from "./index.ts";
 import { referenceProvider, rejectHostResources } from "./reference.ts";
 import { capture, PYTHON_VERSION_CHECK } from "./transport.ts";
 
@@ -22,7 +22,11 @@ export function createLocalProvider(): SandboxProvider {
     async provision(_id, spec) {
       rejectHostResources(spec);
       const [command, ...args] = PYTHON_VERSION_CHECK;
-      await capture({ command, args });
+      await capture({ command, args }).catch((error: unknown) => {
+        // A python3 that can't start (none on PATH) ends its streams without an exit code
+        if (error instanceof SandboxError) throw error;
+        throw new SandboxError("unavailable", "Python 3.12+ required, but python3 isn't on PATH");
+      });
       const root = await mkdtemp(join(await realpath(tmpdir()), "sf-p0-06-local-"));
       return {
         root,

@@ -64,6 +64,26 @@ await createLocalProvider().create({ ttlMs: 30_000 }).then(
   }
 });
 
+it("says python3 isn't on PATH when the host has none", async () => {
+  const bun = execFileSync("sh", ["-c", "command -v bun"], { encoding: "utf8" }).trim();
+  const empty = mkdtempSync(join(tmpdir(), "sf-no-python-"));
+  const local = join(import.meta.dirname, "..", "src", "local.ts");
+  const script = `import { createLocalProvider } from ${JSON.stringify(local)};
+await createLocalProvider().create({ ttlMs: 30_000 }).then(
+  (box) => box.destroy(),
+  (error) => console.log(error.name, error.message),
+);`;
+  try {
+    const out = execFileSync(bun, ["-e", script], {
+      encoding: "utf8",
+      env: { ...process.env, PATH: empty },
+    });
+    expect(out.trim()).toBe("SandboxError Python 3.12+ required, but python3 isn't on PATH");
+  } finally {
+    rmSync(empty, { recursive: true });
+  }
+});
+
 it("exposes only declared preview ports on host loopback", async () => {
   const box = await createLocalProvider().create({ ttlMs: 30_000, ports: [34781] });
   try {
